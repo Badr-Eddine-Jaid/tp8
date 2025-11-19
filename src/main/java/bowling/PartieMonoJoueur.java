@@ -7,10 +7,18 @@ package bowling;
  */
 public class PartieMonoJoueur {
 
+	private final Tour premierTour; // Le premier tour
+    private Tour tourCourant; // Le tour en cours
+
 	/**
 	 * Constructeur
 	 */
 	public PartieMonoJoueur() {
+        tourCourant = new DernierTour();
+        for (int numero = 9; numero > 0; numero--) {
+		tourCourant = new Tour(numero, tourCourant);
+        }
+        premierTour = tourCourant;
 	}
 
 	/**
@@ -21,7 +29,15 @@ public class PartieMonoJoueur {
 	 * @return vrai si le joueur doit lancer à nouveau pour continuer son tour, faux sinon	
 	 */
 	public boolean enregistreLancer(int nombreDeQuillesAbattues) {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (estTerminee()){
+			throw new IllegalStateException("La partie est terminée");
+		} 
+
+        tourCourant.enregistreLancer(nombreDeQuillesAbattues);
+        if (tourCourant.estTermine()) {
+            tourCourant = tourCourant.getSuivant();
+        }
+        return ! (this.estTerminee() || tourCourant.getBoulesLancees() == 0);
 	}
 
 	/**
@@ -31,14 +47,14 @@ public class PartieMonoJoueur {
 	 * @return Le score du joueur
 	 */
 	public int score() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		 return premierTour.scoreCumule();
 	}
 
 	/**
 	 * @return vrai si la partie est terminée pour ce joueur, faux sinon
 	 */
 	public boolean estTerminee() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		return tourCourant == null;
 	}
 
 
@@ -46,7 +62,11 @@ public class PartieMonoJoueur {
 	 * @return Le numéro du tour courant [1..10], ou 0 si le jeu est fini
 	 */
 	public int numeroTourCourant() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (estTerminee()) {
+    		return 0;
+		} else {
+    		return tourCourant.getNumero();
+		}
 	}
 
 	/**
@@ -54,7 +74,11 @@ public class PartieMonoJoueur {
 	 *         est fini
 	 */
 	public int numeroProchainLancer() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (estTerminee()) {
+   			return 0;
+		} else {
+    		return tourCourant.getBoulesLancees() + 1;
+		}
 	}
 
 }
